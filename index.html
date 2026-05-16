@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevDocs // Полный Гайд по UNIX Терминалу и Git</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        code, pre { font-family: 'JetBrains Mono', monospace; }
+        .command-card.hidden-search { display: none !important; }
+        .section-wrapper.hidden-section { display: none !important; }
+    </style>
+</head>
+<body class="bg-[#0f172a] text-slate-200 min-h-screen flex flex-col md:flex-row">
+
+    <!-- Кнопка мобильного меню -->
+    <div class="md:hidden bg-slate-950 border-b border-slate-800 p-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+            <span class="text-sm font-bold tracking-wider uppercase text-white">DevDocs</span>
+        </div>
+        <button id="mobileMenuBtn" class="text-slate-400 hover:text-white focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+    </div>
+
+    <!-- Боковая панель (Навигация и Поиск) -->
+    <aside id="sidebar" class="hidden md:flex flex-col w-full md:w-72 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 p-6 md:sticky md:top-0 md:h-screen overflow-y-auto shrink-0 z-40 fixed md:relative top-[57px] md:top-0 h-[calc(100vh-57px)] md:h-screen">
+        <!-- Поиск -->
+        <div class="mb-6">
+            <label for="searchInput" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Быстрый поиск</label>
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Найти команду или тему..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors">
+            </div>
+        </div>
+        
+        <!-- Меню -->
+        <nav class="space-y-6 flex-1">
+            <div>
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">1. UNIX Терминал</h3>
+                <ul class="space-y-1 text-sm">
+                    <li><a href="#term-nav" class="nav-link block text-slate-400 hover:text-emerald-400 transition-colors py-1.5 px-2 rounded hover:bg-slate-900">Навигация по ФС</a></li>
+                    <li><a href="#term-files" class="nav-link block text-slate-400 hover:text-emerald-400 transition-colors py-1.5 px-2 rounded hover:bg-slate-900">Файлы и папки</a></li>
+                    <li><a href="#term-sys" class="nav-link block text-slate-400 hover:text-emerald-400 transition-colors py-1.5 px-2 rounded hover:bg-slate-900">Права и процессы</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">2. Основы Git</h3>
+                <ul class="space-y-1 text-sm">
+                    <li><a href="#git-init" class="nav-link block text-slate-400 hover:text-indigo-400 transition-colors py-1.5 px-2 rounded hover:bg-slate-900">Старт и настройка</a></li>
+                    <li><a href="#git-workflow" class="nav-link block text-slate-400 hover:text-indigo-400 transition-colors py-1.5 px-2 rounded hover:bg-slate-900">Основной цикл</a></li>
+                    <li><a href="#git-branches" class="nav-link block text-slate-400 hover:text-indigo-400 transition-colors py-1.5 px-2 rounded hover:bg-slate-900">Ветки и слияния</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">3. GitHub и удаленная работа</h3>
+                <ul class="space-y-1 text-sm">
+                    <li><a href="#github-remote" class="nav-link block text-slate-400 hover:text-sky-400 transition-colors py-1.5 px-2 rounded hover:bg-slate-900">Связывание репозиториев</a></li>
+                    <li><a href="#github-sync" class="nav-link block text-slate-400 hover:text-sky-400 transition-colors py-1.5 px-2 rounded hover:bg-slate-900">Синхронизация проектов</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="pt-4 border-t border-slate-800 text-xs text-slate-600">
+            Платформа: UNIX / macOS / Linux / Git Bash
+        </div>
+    </aside>
+
+    <!-- Основная область -->
+    <main class="flex-1 max-w-5xl px-4 py-8 md:p-12 overflow-y-auto">
+        
+        <header class="mb-12 border-b border-slate-800 pb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-3 tracking-tight">Интерактивный справочник разработчика</h1>
+            <p class="text-slate-400 text-base md:text-lg leading-relaxed">Быстрый доступ к командам терминала UNIX и системе контроля версий Git/GitHub. Копируйте код в один клик и находите нужные методы через поиск.</p>
+        </header>
+
+        <!-- Раздел 1: UNIX -->
+        <section class="section-wrapper mb-16" id="sec-unix">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-xs font-bold uppercase tracking-wide">Раздел 1</span>
+                <h2 class="text-2xl font-bold text-white">UNIX Терминал (Консоль)</h2>
+            </div>
+
+            <!-- Навигация по ФС -->
+            <div id="term-nav" class="mb-8 scroll-mt-20">
+                <h3 class="text-lg font-semibold text-slate-300 mb-4 border-l-2 border-emerald-500 pl-3">Навигация по файловой системе</h3>
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <code class="text-emerald-400 font-bold text-base search-target">pwd</code>
+                                <span class="text-xs text-slate-500 uppercase font-mono">Print Working Directory</span>
+                            </div>
+                            <p class="text-sm text-slate-400 search-target">Выводит полный абсолютный путь к текущей рабочей директории.</p>
+                        </div>
+                        <button onclick="copyCmd('pwd', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-300 px-3 py-1.5 rounded-lg transition-colors font-medium">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <code class="text-emerald-400 font-bold text-base search-target">ls -la</code>
+                                <span class="text-xs text-slate-500 uppercase font-mono">List All</span>
+                            </div>
+                            <p class="text-sm text-slate-400 search-target">Показывает содержимое папки в виде подробного списка, включая скрытые файлы конфигурации (например, <code class="text-slate-300">.gitignore</code> или <code class="text-slate-300">.git</code>).</p>
+                        </div>
+                        <button onclick="copyCmd('ls -la', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-300 px-3 py-1.5 rounded-lg transition-colors font-medium">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <code class="text-emerald-400 font-bold text-base search-target">cd [путь]</code>
+                                <span class="text-xs text-slate-500 uppercase font-mono">Change Directory</span>
+                            </div>
+                            <p class="text-sm text-slate-400 search-target">Смена папки. Примеры: <code class="text-slate-300">cd ..</code> — шаг назад; <code class="text-slate-300">cd ~</code> — в личный домашний каталог; <code class="text-slate-300">cd /</code> — в корень системы.</p>
+                        </div>
+                        <button onclick="copyCmd('cd ..', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-300 px-3 py-1.5 rounded-lg transition-colors font-medium">cd ..</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Файлы и папки -->
+            <div id="term-files" class="mb-8 scroll-mt-20">
+                <h3 class="text-lg font-semibold text-slate-300 mb-4 border-l-2 border-emerald-500 pl-3">Управление файлами и каталогами</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col justify-between gap-3">
+                        <div>
+                            <code class="text-emerald-400 font-bold block mb-1 text-base search-target">mkdir [имя]</code>
+                            <p class="text-xs text-slate-400 search-target">Создает новую пустую директорию (папку) с указанным именем.</p>
+                        </div>
+                        <button onclick="copyCmd('mkdir new_folder', this)" class="text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 py-1 rounded transition-colors w-full mt-2">Копировать пример</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col justify-between gap-3">
+                        <div>
+                            <code class="text-emerald-400 font-bold block mb-1 text-base search-target">touch [файл]</code>
+                            <p class="text-xs text-slate-400 search-target">Создает пустой файл (например, <code class="text-slate-300">index.html</code> или <code class="text-slate-300">script.js</code>) или обновляет время его изменения.</p>
+                        </div>
+                        <button onclick="copyCmd('touch index.html', this)" class="text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 py-1 rounded transition-colors w-full mt-2">Копировать пример</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col justify-between gap-3">
+                        <div>
+                            <code class="text-emerald-400 font-bold block mb-1 text-base search-target">cp -r [откуда] [куда]</code>
+                            <p class="text-xs text-slate-400 search-target">Копирует сущность. Флаг <code class="text-indigo-400">-r</code> обязателен для рекурсивного копирования папок вместе с содержимым.</p>
+                        </div>
+                        <button onclick="copyCmd('cp file.txt copy_file.txt', this)" class="text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 py-1 rounded transition-colors w-full mt-2">Копировать пример</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col justify-between gap-3">
+                        <div>
+                            <code class="text-emerald-400 font-bold block mb-1 text-base search-target">mv [что] [куда]</code>
+                            <p class="text-xs text-slate-400 search-target">Перемещает файлы/папки. Также используется для тривиального переименования элементов.</p>
+                        </div>
+                        <button onclick="copyCmd('mv old.txt new.txt', this)" class="text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 py-1 rounded transition-colors w-full mt-2">Копировать пример</button>
+                    </div>
+                </div>
+
+                <div class="command-card bg-red-950/20 border border-red-900/50 rounded-xl p-4 mt-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-red-400 font-bold text-sm mb-1">
+                                <span>⚠️ Опасная деструктивная команда:</span>
+                                <code class="bg-red-900/40 px-1.5 py-0.5 rounded text-xs text-red-200 search-target">rm -rf</code>
+                            </div>
+                            <p class="text-xs text-slate-400 search-target">Рекурсивно удаляет папку и все входящие файлы без подтверждения и корзины. Использовать крайне осторожно!</p>
+                        </div>
+                        <button onclick="copyCmd('rm -rf ', this)" class="text-xs bg-red-900/40 text-red-200 hover:bg-red-700 hover:text-white px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права и процессы -->
+            <div id="term-sys" class="scroll-mt-20">
+                <h3 class="text-lg font-semibold text-slate-300 mb-4 border-l-2 border-emerald-500 pl-3">Права доступа, процессы и сеть</h3>
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-emerald-400 font-bold text-base block search-target">chmod 755 [файл] / chmod +x [файл]</code>
+                            <p class="text-sm text-slate-400 search-target">Изменяет права доступа. <code class="text-slate-300">+x</code> делает скрипт или исполняемый файл запускаемым в терминале.</p>
+                        </div>
+                        <button onclick="copyCmd('chmod +x script.sh', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+                    
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-emerald-400 font-bold text-base block search-target">ps aux | grep [имя]</code>
+                            <p class="text-sm text-slate-400 search-target">Выводит запущенные в операционной системе процессы. Полезно для поиска "зависшего" веб-сервера.</p>
+                        </div>
+                        <button onclick="copyCmd('ps aux', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-emerald-400 font-bold text-base block search-target">kill -9 [PID]</code>
+                            <p class="text-sm text-slate-400 search-target">Принудительно завершает процесс по его идентификатору (PID), который можно узнать через команду <code class="text-slate-300">ps</code>.</p>
+                        </div>
+                        <button onclick="copyCmd('kill -9 ', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-slate-850 my-12">
+
+        <!-- Раздел 2: Git -->
+        <section class="section-wrapper mb-16" id="sec-git">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 text-xs font-bold uppercase tracking-wide">Раздел 2</span>
+                <h2 class="text-2xl font-bold text-white">Основы локального Git</h2>
+            </div>
+
+            <!-- Инициализация -->
+            <div id="git-init" class="mb-8 scroll-mt-20">
+                <h3 class="text-lg font-semibold text-slate-300 mb-4 border-l-2 border-indigo-500 pl-3">Старт и конфигурация окружения</h3>
+                <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 mb-4">
+                    <p class="text-xs text-slate-400 mb-3 uppercase tracking-wider font-semibold">Глобальная идентификация (выполняется один раз):</p>
+                    <div class="space-y-2">
+                        <div class="command-card flex items-center justify-between bg-slate-900 p-2 rounded border border-slate-800">
+                            <code class="text-indigo-300 text-xs sm:text-sm search-target">git config --global user.name "Your Name"</code>
+                            <button onclick="copyCmd('git config --global user.name &quot;User&quot;', this)" class="text-[11px] bg-slate-800 px-2 py-1 rounded text-slate-400 hover:bg-indigo-600 hover:text-white transition-colors">Copy</button>
+                        </div>
+                        <div class="command-card flex items-center justify-between bg-slate-900 p-2 rounded border border-slate-800">
+                            <code class="text-indigo-300 text-xs sm:text-sm search-target">git config --global user.email "email@example.com"</code>
+                            <button onclick="copyCmd('git config --global user.email &quot;email@example.com&quot;', this)" class="text-[11px] bg-slate-800 px-2 py-1 rounded text-slate-400 hover:bg-indigo-600 hover:text-white transition-colors">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <code class="text-indigo-400 font-bold text-base block search-target">git init</code>
+                        <p class="text-sm text-slate-400 search-target">Инициализирует локальный репозиторий в текущей директории. Создает невидимую системную папку <code class="text-slate-300">.git</code>.</p>
+                    </div>
+                    <button onclick="copyCmd('git init', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                </div>
+            </div>
+
+            <!-- Рабочий процесс -->
+            <div id="git-workflow" class="mb-8 scroll-mt-20">
+                <h3 class="text-lg font-semibold text-slate-300 mb-4 border-l-2 border-indigo-500 pl-3">Стандартный рабочий цикл (Staging & Commit)</h3>
+                <div class="space-y-4">
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-indigo-400 font-bold text-base block search-target">git status</code>
+                            <p class="text-sm text-slate-400 search-target">Важнейший трекер: показывает модифицированные, новые, удаленные файлы и состояние индекса.</p>
+                        </div>
+                        <button onclick="copyCmd('git status', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-indigo-400 font-bold text-base block search-target">git add .</code>
+                            <p class="text-sm text-slate-400 search-target">Добавляет <b>все</b> изменения в индекс (Staging Area). Вместо точки можно указать конкретное имя файла: <code class="text-slate-300">git add script.js</code>.</p>
+                        </div>
+                        <button onclick="copyCmd('git add .', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-indigo-400 font-bold text-base block search-target">git commit -m "feat: add user auth"</code>
+                            <p class="text-sm text-slate-400 search-target">Записывает проиндексированный снимок кода в историю проекта. Пишите коммиты емко и понятно.</p>
+                        </div>
+                        <button onclick="copyCmd('git commit -m &quot;&quot;', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать шаблон</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-indigo-400 font-bold text-base block search-target">git log --oneline</code>
+                            <p class="text-sm text-slate-400 search-target">Выводит структурированную, краткую историю коммитов с их хэш-индексами.</p>
+                        </div>
+                        <button onclick="copyCmd('git log --oneline', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ветки и слияния -->
+            <div id="git-branches" class="scroll-mt-20">
+                <h3 class="text-lg font-semibold text-slate-300 mb-4 border-l-2 border-indigo-500 pl-3">Ветвление и изоляция фич</h3>
+                <div class="space-y-4">
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-indigo-400 font-bold text-base block search-target">git checkout -b [имя_ветки]</code>
+                            <p class="text-sm text-slate-400 search-target">Создает новую ветку разработки и автоматически переключается на нее. (Альтернатива: <code class="text-slate-300">git switch -c [имя]</code>).</p>
+                        </div>
+                        <button onclick="copyCmd('git checkout -b feature/', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-indigo-400 font-bold text-base block search-target">git merge [имя_ветки]</code>
+                            <p class="text-sm text-slate-400 search-target">Сливает изменения из указанной ветки в ту, на которой вы сейчас находитесь (например, находясь на <code class="text-slate-300">main</code>, запустить слияние фичи).</p>
+                        </div>
+                        <button onclick="copyCmd('git merge ', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-indigo-400 font-bold text-base block search-target">git stash / git stash pop</code>
+                            <p class="text-sm text-slate-400 search-target">Временно «прячет» незакоммиченные изменения в буфер, очищая рабочую директорию. <code class="text-slate-300">pop</code> возвращает их обратно.</p>
+                        </div>
+                        <button onclick="copyCmd('git stash', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать stash</button>
+                    </div>
+                </div>
+
+                <div class="command-card border border-indigo-900/40 bg-indigo-950/10 rounded-xl p-4 mt-4 text-sm">
+                    <h4 class="font-bold text-indigo-400 mb-1 search-target">💡 Как решать конфликты слияния (Merge Conflicts)?</h4>
+                    <p class="text-slate-400 text-xs search-target">Если одна и та же строка изменена в разных ветках, Git остановит слияние. Откройте конфликтующий файл в редакторе (VS Code), выберите нужный маркер (<code class="text-slate-300">Accept Current</code>, <code class="text-slate-300">Incoming</code> или оба), сохраните, затем выполните стандартные <code class="text-slate-300">git add .</code> и <code class="text-slate-300">git commit</code>.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-slate-850 my-12">
+
+        <!-- Раздел 3: GitHub -->
+        <section class="section-wrapper mb-12" id="sec-github">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 text-xs font-bold uppercase tracking-wide">Раздел 3</span>
+                <h2 class="text-2xl font-bold text-white">Удаленные репозитории и GitHub</h2>
+            </div>
+
+            <!-- Связывание -->
+            <div id="github-remote" class="mb-8 scroll-mt-20">
+                <h3 class="text-lg font-semibold text-slate-300 mb-4 border-l-2 border-sky-500 pl-3">Связывание локального проекта с сервером</h3>
+                <p class="text-sm text-slate-400 mb-4">После создания нового пустого репозитория на GitHub, выполните последовательность команд для связки:</p>
+                <div class="command-card relative bg-slate-950 rounded-xl border border-slate-800 p-4">
+                    <pre class="text-xs sm:text-sm text-sky-300 overflow-x-auto font-mono block search-target">
+git remote add origin https://github.com/USER/REPO.git
+git branch -M main
+git push -u origin main</pre>
+                    <button onclick="copyRaw(`git remote add origin https://github.com/USER/REPO.git\ngit branch -M main\ngit push -u origin main`, this)" class="absolute top-3 right-3 text-xs bg-slate-800 hover:bg-sky-600 text-slate-300 px-2 py-1 rounded transition-colors">Копировать блок</button>
+                </div>
+            </div>
+
+            <!-- Синхронизация -->
+            <div id="github-sync" class="scroll-mt-20">
+                <h3 class="text-lg font-semibold text-slate-300 mb-4 border-l-2 border-sky-500 pl-3">Обмен изменениями</h3>
+                <div class="space-y-4">
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-sky-400 font-bold text-base block search-target">git push</code>
+                            <p class="text-sm text-slate-400 search-target">Отправляет зафиксированные локальные коммиты на удаленный сервер GitHub в соответствующую ветку.</p>
+                        </div>
+                        <button onclick="copyCmd('git push', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-sky-400 font-bold text-base block search-target">git pull</code>
+                            <p class="text-sm text-slate-400 search-target">Скачивает актуальные изменения от коллег с сервера и автоматически выполняет слияние (`merge`) с вашим локальным кодом.</p>
+                        </div>
+                        <button onclick="copyCmd('git pull', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+
+                    <div class="command-card bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <code class="text-sky-400 font-bold text-base block search-target">git clone [URL]</code>
+                            <p class="text-sm text-slate-400 search-target">Клонирует (скачивает) существующий сторонний проект к вам на компьютер, разворачивая полноценную рабочую копию со всей историей веток.</p>
+                        </div>
+                        <button onclick="copyCmd('git clone ', this)" class="shrink-0 text-xs bg-slate-800 hover:bg-indigo-600 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">Копировать</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Подвал -->
+        <footer class="border-t border-slate-800 pt-8 mt-16 text-center text-xs text-slate-500">
+            <p>© 2026 Интерактивная шпаргалка разработчика. Использование open-source кода разрешено.</p>
+        </footer>
+    </main>
+
+    <!-- Скрипты интерактивности -->
+    <script>
+        // Функция для копирования команд в буфер обмена
+        function copyCmd(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const prevText = btn.innerText;
+                btn.innerText = 'Скопировано!';
+                btn.classList.remove('bg-slate-800');
+                btn.classList.add('bg-emerald-600', 'text-white');
+                setTimeout(() => {
+                    btn.innerText = prevText;
+                    btn.classList.remove('bg-emerald-600');
+                    btn.classList.add('bg-slate-800');
+                }, 1500);
+            });
+        }
+
+        // Вспомогательная функция копирования многострочного кода
+        function copyRaw(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                btn.innerText = 'Успешно!';
+                setTimeout(() => btn.innerText = 'Копировать блок', 1500);
+            });
+        }
+
+        // Бургер меню для адаптивного дизайна
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('block');
+        });
+
+        // Закрывать сайдбар на мобилках при клике на ссылки меню
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if(window.innerWidth < 768) {
+                    sidebar.classList.add('hidden');
+                    sidebar.classList.remove('block');
+                }
+            });
+        });
+
+        // Живой поиск и фильтрация контента
+        const searchInput = document.getElementById('searchInput');
+        const commandCards = document.querySelectorAll('.command-card');
+        const sections = document.querySelectorAll('.section-wrapper');
+
+        searchInput.addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+
+            if (query === '') {
+                // Сбросить фильтры, если строка пуста
+                commandCards.forEach(card => card.classList.remove('hidden-search'));
+                sections.forEach(sec => sec.classList.remove('hidden-section'));
+                return;
+            }
+
+            commandCards.forEach(card => {
+                const targets = card.querySelectorAll('.search-target');
+                let matchFound = false;
+                
+                targets.forEach(t => {
+                    if(t.textContent.toLowerCase().includes(query)) {
+                        matchFound = true;
+                    }
+                });
+
+                if (matchFound) {
+                    card.classList.remove('hidden-search');
+                } else {
+                    card.classList.add('hidden-search');
+                }
+            });
+
+            // Скрывать целые секции, если в них нет совпадений
+            sections.forEach(sec => {
+                const visibleCards = sec.querySelectorAll('.command-card:not(.hidden-search)');
+                if (visibleCards.length === 0) {
+                    sec.classList.add('hidden-section');
+                } else {
+                    sec.classList.remove('hidden-section');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
